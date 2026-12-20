@@ -19,6 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # প্রজেক্ট ফোল্ডার repo-র যেকোনো জায়গায় থাকলেও (বা zip থাকলেও) নিজে খুঁজে নেবে
+      - name: Find Gradle project
+        run: |
+          F=$(find . -name settings.gradle.kts -not -path "./.git/*" -print -quit)
+          if [ -z "$F" ]; then
+            for z in $(find . -maxdepth 2 -iname "*.zip" -not -path "./.git/*"); do unzip -qo "$z" -d _unzipped || true; done
+            F=$(find . -name settings.gradle.kts -not -path "./.git/*" -print -quit)
+          fi
+          if [ -z "$F" ]; then echo "settings.gradle.kts পাওয়া যায়নি"; exit 1; fi
+          DIR=$(dirname "$F")
+          echo "Project dir: $DIR"
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -33,12 +46,13 @@ jobs:
           gradle-version: "8.7"
 
       - name: Build release APK (R8 minify + sajid.keystore সাইন)
+        working-directory: ${{ env.PROJECT_DIR }}
         run: gradle :app:assembleRelease --no-daemon
 
       - name: Rename APK to SajidsBrowser.apk
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/*.apk "dist/SajidsBrowser.apk"
+          cp "$PROJECT_DIR"/app/build/outputs/apk/release/*.apk "dist/SajidsBrowser.apk"
           ls -lh dist
 
       # Actions -> এই রান -> Artifacts -> "SajidsBrowser" (zip) ডাউনলোড; ভেতরে SajidsBrowser.apk
