@@ -24,7 +24,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      # GitHub runner-এ Android SDK আগে থেকেই আছে; শুধু license accept করা হচ্ছে
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -33,7 +35,7 @@ jobs:
       - name: Build release APK (R8 minify + sajid.keystore সাইন)
         run: gradle :app:assembleRelease --no-daemon
 
-      - name: Rename APK to Sajid's Browser.apk
+      - name: Rename APK to SajidsBrowser.apk
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/*.apk "dist/SajidsBrowser.apk"
