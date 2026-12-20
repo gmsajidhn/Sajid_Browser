@@ -24,7 +24,7 @@ jobs:
         run: |
           F=$(find . -name settings.gradle.kts -not -path "./.git/*" -print -quit)
           if [ -z "$F" ]; then
-            for z in $(find . -maxdepth 2 -iname "*.zip" -not -path "./.git/*"); do unzip -qo "$z" -d _unzipped || true; done
+            find . -maxdepth 2 -iname "*.zip" -not -path "./.git/*" -print0 | while IFS= read -r -d '' z; do unzip -qo "$z" -d _unzipped || true; done
             F=$(find . -name settings.gradle.kts -not -path "./.git/*" -print -quit)
           fi
           if [ -z "$F" ]; then echo "settings.gradle.kts পাওয়া যায়নি"; exit 1; fi
